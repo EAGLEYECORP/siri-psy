@@ -43,7 +43,12 @@ npm test             # safety-layer tests + crisis evaluation set
 
 To try on-device AI, open it in desktop Chrome. If the AI option shows as unavailable, check `chrome://on-device-internals` and Chrome's built-in AI documentation for your version's requirements.
 
-To deploy, host the folder on any static host with HTTPS (Netlify, Vercel, GitHub Pages, Cloudflare Pages). HTTPS is required for the microphone, the service worker and installing it as an app.
+### Deploy
+
+HTTPS is required for the microphone, the service worker and installing it as an app.
+
+- **GitHub Pages:** `.github/workflows/pages.yml` runs the safety tests and deploys only if they pass. Turn it on once in the repo under **Settings → Pages → Source: GitHub Actions**. Pages sites are public, and a private repo needs GitHub Pro.
+- **Netlify:** `netlify.toml` sets security headers. The project is `hearmepsy`, currently restricted to team login.
 
 ## Project layout
 
