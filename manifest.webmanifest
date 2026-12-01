@@ -1,0 +1,13 @@
+{
+  "name": "HearMePsy",
+  "short_name": "HearMePsy",
+  "description": "A calm, voice-first emotional support companion. Not a therapist. In an emergency call 112.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f1ec",
+  "theme_color": "#4f7c78",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

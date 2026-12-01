@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>HearMePsy</title>
+  <meta name="description" content="A calm, voice-first emotional support companion. Not a therapist. In an emergency call 112.">
+  <meta name="theme-color" content="#f4f1ec" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#14171a" media="(prefers-color-scheme: dark)">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><span class="brand-dot" aria-hidden="true"></span>HearMePsy</div>
+    <div class="top-actions">
+      <button id="helpBtn" class="btn-help" type="button">Get help now</button>
+      <button id="menuBtn" class="icon-btn" type="button" aria-label="Menu">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div id="crisisBar" class="crisis-bar" hidden role="region" aria-label="Support options">
+    <span>You don't have to go through this alone.</span>
+    <div class="crisis-actions" id="crisisBarActions"></div>
+  </div>
+
+  <div id="notice" class="notice" hidden role="status"></div>
+
+  <main id="talk">
+    <section id="log" class="log" aria-live="polite" aria-label="Conversation"></section>
+
+    <section class="stage">
+      <button id="orb" class="orb" type="button" aria-label="Tap to talk">
+        <span class="orb-core"></span>
+        <span class="orb-ring"></span>
+      </button>
+      <p id="status" class="status">Tap to talk</p>
+      <p id="interim" class="interim" aria-live="polite"></p>
+    </section>
+  </main>
+
+  <footer class="composer-wrap">
+    <form id="composer" class="composer" autocomplete="off">
+      <label for="input" class="sr-only">Message</label>
+      <input id="input" type="text" placeholder="Or type here…" enterkeyhint="send">
+      <button type="submit" class="btn-send" aria-label="Send">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </form>
+    <p class="disclaimer">Psy is an AI companion, not a therapist or crisis service. In an emergency call <a href="tel:112">112</a>.</p>
+  </footer>
+
+  <!-- Menu -->
+  <dialog id="menuDlg" class="sheet">
+    <div class="sheet-head"><h2>Menu</h2><button class="icon-btn close" type="button" aria-label="Close">✕</button></div>
+    <nav class="menu-list">
+      <button type="button" data-open="checkinDlg"><b>Daily check-in</b><span>How are you, really?</span></button>
+      <button type="button" data-open="breatheDlg"><b>Breathe</b><span>A slow, guided breath</span></button>
+      <button type="button" data-open="groundDlg"><b>Ground (5-4-3-2-1)</b><span>Come back to the present</span></button>
+      <button type="button" data-open="planDlg"><b>My safety plan</b><span>For hard moments, made in calm ones</span></button>
+      <button type="button" data-open="contactsDlg"><b>Trusted people</b><span>Reach someone in one tap</span></button>
+      <button type="button" data-open="findDlg"><b>Find a therapist</b><span>Real, human support</span></button>
+      <button type="button" data-action="newChat"><b>New conversation</b><span>Start fresh</span></button>
+      <button type="button" data-open="settingsDlg"><b>Settings & privacy</b><span>Voice, AI, your data</span></button>
+    </nav>
+  </dialog>
+
+  <!-- Help sheet (crisis) -->
+  <dialog id="helpDlg" class="sheet sheet-help">
+    <div class="sheet-head"><h2 id="helpTitle">Talk to a real person</h2><button class="icon-btn close" type="button" aria-label="Close">✕</button></div>
+    <p id="helpIntro" class="muted">Free, confidential support. You can call or text right now.</p>
+    <div id="helpBody"></div>
+    <button type="button" class="btn-quiet wide close">I'm safe for now</button>
+  </dialog>
+
+  <!-- Onboarding -->
+  <dialog id="onboardDlg" class="sheet sheet-onboard">
+    <div class="onboard-step" data-step="1">
+      <div class="onboard-orb" aria-hidden="true"></div>
+      <h2>Hi, I'm Psy.</h2>
+      <p>I'm here to listen and help you make sense of what you're feeling: by voice, or by text.</p>
+      <ul class="facts">
+        <li><b>I'm an AI</b>, not a therapist, doctor, or crisis service.</li>
+        <li><b>I can't diagnose</b> or treat anything.</li>
+        <li><b>If you're in danger</b>, I'll help you reach real people fast.</li>
+        <li><b>Your conversations stay on this device</b> by default.</li>
+      </ul>
+      <label class="check"><input type="checkbox" id="ackBox"> I understand Psy is an AI companion and not a replacement for professional help.</label>
+      <button type="button" class="btn-primary wide" id="ob1Next" disabled>Continue</button>
+    </div>
+    <div class="onboard-step" data-step="2" hidden>
+      <h2>Where are you?</h2>
+      <p>So I can show the right crisis lines. This stays on your device.</p>
+      <select id="obCountry" class="select"></select>
+      <button type="button" class="btn-primary wide" id="ob2Next">Continue</button>
+    </div>
+    <div class="onboard-step" data-step="3" hidden>
+      <h2>How should Psy think?</h2>
+      <div class="radio-cards" id="obProvider"></div>
+      <div id="obGeminiFields" hidden>
+        <label class="field">Gemini API key<input id="obGeminiKey" type="password" placeholder="AIza…" autocomplete="off"></label>
+        <p class="muted small">Stored only in this browser. Get one at aistudio.google.com.</p>
+      </div>
+      <button type="button" class="btn-primary wide" id="ob3Next">Start talking</button>
+    </div>
+  </dialog>
+
+  <!-- Safety plan -->
+  <dialog id="planDlg" class="sheet">
+    <div class="sheet-head"><h2>My safety plan</h2><button class="icon-btn close" type="button" aria-label="Close">✕</button></div>
+    <p class="muted">Fill this in when you feel calm. In a hard moment, you'll have your own words to come back to. Saved only on this device.</p>
+    <form id="planForm" class="plan-form">
+      <label class="field">1. My warning signs<span class="hint">Thoughts, feelings, situations that tell me a crisis may be building</span><textarea name="warningSigns" rows="2"></textarea></label>
+      <label class="field">2. Things I can do on my own<span class="hint">To calm down or take my mind off it</span><textarea name="coping" rows="2"></textarea></label>
+      <label class="field">3. People and places that help me feel better<span class="hint">Social settings, a café, a walk, a friend's place</span><textarea name="distractions" rows="2"></textarea></label>
+      <label class="field">4. People I can ask for help<span class="hint">Names and numbers (add them to Trusted people too)</span><textarea name="people" rows="2"></textarea></label>
+      <label class="field">5. Professionals I can contact<span class="hint">My GP, therapist, local crisis line</span><textarea name="professionals" rows="2"></textarea></label>
+      <label class="field">6. Making my space safer<span class="hint">What I can put away or ask someone to hold onto</span><textarea name="safeEnvironment" rows="2"></textarea></label>
+      <label class="field">7. My reasons for living<span class="hint">People, pets, plans, things I still want to see</span><textarea name="reasons" rows="2"></textarea></label>
+      <button type="submit" class="btn-primary wide">Save plan</button>
+    </form>
+    <p class="muted small">Based on the Stanley-Brown Safety Planning Intervention.</p>
+  </dialog>
+
+  <!-- Trusted contacts -->
+  <dialog id="contactsDlg" class="sheet">
+    <div class="sheet-head"><h2>Trusted people</h2><button class="icon-btn close" type="button" aria-label="Close">✕</button></div>
+    <p class="muted">People you'd want to reach on a hard day. Saved only on this device.</p>
+    <ul id="contactList" class="contact-list"></ul>
+    <form id="contactForm" class="contact-form">
+      <input name="name" placeholder="Name" required>
+      <input name="phone" placeholder="Phone number" type="tel" required>
+      <button type="submit" class="btn-quiet">Add</button>
+    </form>
+    <label class="field">Message I'll send them<textarea id="contactMsg" rows="3"></textarea></label>
+  </dialog>
+
+  <!-- Breathe -->
+  <dialog id="breatheDlg" class="sheet sheet-center">
+    <div class="sheet-head"><h2>Breathe with me</h2><button class="icon-btn close" type="button" aria-label="Close">✕</button></div>
+    <div class="breathe-wrap"><div id="breatheCircle" class="breathe-circle"><span id="breatheText">Ready</span></div></div>
+    <p class="muted center">In for 4, out for 6. A longer out-breath tells your body it's safe to slow down.</p>
+    <div class="row center"><button type="button" class="btn-primary" id="breatheStart">Start</button><label class="check inline"><input type="checkbox" id="breatheVoice" checked> Voice guide</label></div>
+  </dialog>
+
+  <!-- Grounding -->
+  <dialog id="groundDlg" class="sheet sheet-center">
+    <div class="sheet-head"><h2>5-4-3-2-1 grounding</h2><button class="icon-btn close" type="button" aria-label="Close">✕</button></div>
+    <div class="ground-step"><div id="groundNum" class="ground-num">5</div><p id="groundText" class="ground-text"></p></div>
+    <div class="row center"><button type="button" class="btn-quiet" id="groundBack">Back</button><button type="button" class="btn-primary" id="groundNext">Next</button></div>
+  </dialog>
+
+  <!-- Check-in -->
+  <dialog id="checkinDlg" class="sheet">
+    <div class="sheet-head"><h2>Check-in</h2><button class="icon-btn close" type="button" aria-label="Close">✕</button></div>
+    <p>How are you feeling right now?</p>
+    <div class="moods" id="moods" role="radiogroup" aria-label="Mood"></div>
+    <p class="muted small">Any of these?</p>
+    <div class="chips" id="feelChips"></div>
+    <label class="field">Anything you want to note? (optional)<textarea id="checkinNote" rows="2"></textarea></label>
+    <button type="button" class="btn-primary wide" id="checkinSave" disabled>Save check-in</button>
+    <div id="checkinHistory" class="history"></div>
+  </dialog>
+
+  <!-- Find a therapist -->
+  <dialog id="findDlg" class="sheet">
+    <div class="sheet-head"><h2>Find real support</h2><button class="icon-btn close" type="button" aria-label="Close">✕</button></div>
+    <div id="findBody"></div>
+  </dialog>
+
+  <!-- Settings -->
+  <dialog id="settingsDlg" class="sheet">
+    <div class="sheet-head"><h2>Settings & privacy</h2><button class="icon-btn close" type="button" aria-label="Close">✕</button></div>
+    <h3>Country</h3>
+    <select id="setCountry" class="select"></select>
+    <h3>AI</h3>
+    <div class="radio-cards" id="setProvider"></div>
+    <div id="setGeminiFields" hidden>
+      <label class="field">Gemini API key<input id="setGeminiKey" type="password" autocomplete="off"></label>
+      <label class="field">Model<input id="setGeminiModel" type="text"></label>
+    </div>
+    <h3>Voice</h3>
+    <label class="check"><input type="checkbox" id="setSpeak"> Psy speaks replies aloud</label>
+    <label class="check"><input type="checkbox" id="setHandsFree"> Hands-free: listen again after Psy speaks</label>
+    <label class="field">Psy's voice<select id="setVoice" class="select"></select></label>
+    <label class="field">Speaking speed<input id="setRate" type="range" min="0.75" max="1.2" step="0.05"></label>
+    <p class="muted small" id="voicePrivacy"></p>
+    <h3>Your data</h3>
+    <label class="check"><input type="checkbox" id="setRemember"> Remember conversations on this device</label>
+    <p class="muted small">Off by default. Check-ins, your safety plan and trusted people are always stored only on this device.</p>
+    <button type="button" class="btn-danger wide" id="wipeBtn">Delete all my data</button>
+    <h3>About</h3>
+    <p class="muted small">HearMePsy is an AI emotional-support companion. It is not a medical device and does not provide diagnosis, treatment, or therapy. If you are in danger, call 112.</p>
+  </dialog>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
