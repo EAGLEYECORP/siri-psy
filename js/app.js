@@ -588,7 +588,11 @@ function renderCheckinHistory() {
   if (!recent.length) return;
   box.append(el('h3', {}, 'Your last check-ins'),
     el('div', { class: 'bars', 'aria-label': 'Mood over recent check-ins' },
-      recent.map((c) => el('span', { style: `height:${c.mood * 20}%`, title: `${new Date(c.at).toLocaleDateString()}: ${MOODS[c.mood - 1][1]}` }))));
+      recent.map((c) => {
+        const bar = el('span', { title: `${new Date(c.at).toLocaleDateString()}: ${MOODS[c.mood - 1][1]}` });
+        bar.style.height = `${c.mood * 20}%`; // CSSOM, allowed by the CSP
+        return bar;
+      })));
   const last7 = all.slice(-7);
   const avg = last7.reduce((s, c) => s + c.mood, 0) / last7.length;
   if (last7.length >= 5 && avg <= 2) {
